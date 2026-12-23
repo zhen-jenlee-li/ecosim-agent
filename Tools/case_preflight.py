@@ -436,7 +436,8 @@ def validate(namelist, *, run_cwd=None, text=None, site_id=None, model_root=None
             scheme = str(eco.get('soil_hydraulic_scheme', 'ecosim')).strip().lower()
             if scheme not in ('ecosim', 'van_genuchten', 'van_genuchten_mualem'):
                 raise ValueError(f'Unsupported soil_hydraulic_scheme: {scheme}')
-            optional = {'fAeroScalar', 'VG_ALPHA', 'VG_N', 'VG_THETA_R', 'VG_L', 'soil_evap_dmeff'}
+            optional = {'fAeroScalar', 'VG_ALPHA', 'VG_N', 'VG_THETA_R', 'VG_L', 'soil_evap_dmeff',
+                        'litter_element_dimension'}  # reader falls back to DefaultLitterElementDimension
             schema = required_reads(model / 'f90src/IOutils/readimod.F90', 'grid_nfid', optional)
             if scheme != 'ecosim':
                 schema.update(('VG_ALPHA', 'VG_N', 'VG_THETA_R'))
