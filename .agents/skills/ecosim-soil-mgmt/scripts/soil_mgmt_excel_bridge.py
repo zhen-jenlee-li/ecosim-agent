@@ -232,7 +232,12 @@ def decode_chars(var: nc.Variable) -> np.ndarray:
 
 
 def write_fixed_strlen(var: nc.Variable, data: np.ndarray, strlen: int) -> None:
-    arr = np.asarray(data, dtype=f"S{strlen}")
+    # NetCDF character fields consumed by the Fortran reader must be
+    # space-padded. NumPy's fixed-byte cast NUL-pads short strings, and Fortran
+    # TRIM does not remove those NUL bytes (for example, ``NO\0...`` no longer
+    # matches the no-management selector ``NO``).
+    text = np.asarray(data, dtype=f"U{strlen}")
+    arr = np.asarray(np.char.ljust(text, strlen), dtype=f"S{strlen}")
     var[:] = arr.view("S1").reshape(arr.shape + (strlen,))
 
 
